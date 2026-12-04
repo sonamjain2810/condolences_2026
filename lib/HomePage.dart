@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import 'package:condolences_2026/utils/pass_data_between_screens.dart';
+import 'CondolencesPoemScreen.dart';
 import 'AdManager/ad_helper.dart';
 import 'AdManager/ad_manager.dart';
 import 'Enums/project_routes_enum.dart';
@@ -46,17 +47,26 @@ class _HomePageState extends State<HomePage>
   @override
   void initState() {
     super.initState();
-    WidgetsFlutterBinding.ensureInitialized().addPostFrameCallback(
-      (_) => initPlugin(),
-    );
 
+    // Hook up singletons synchronously.
     projectManager.listener = this;
-
     adManager.adListener = this;
-
     projectManager.startApp();
 
-    adManager.loadAdsInAdManager();
+    // ATT + MobileAds must run AFTER the first frame or iOS silently denies
+    // the ATT prompt and ads crash in release mode on real devices.
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      try {
+        await initPlugin();
+      } catch (e) {
+        debugPrint('ATT init failed: $e');
+      }
+      try {
+        adManager.loadAdsInAdManager();
+      } catch (e) {
+        debugPrint('Ad manager init failed: $e');
+      }
+    });
   }
 
   BannerAd loadBannerAd() {
@@ -781,6 +791,20 @@ Future<void> initPlugin() async {
         ),
       ),
       drawer: MyDrawer(),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const CondolencesPoemScreen(),
+            ),
+          );
+        },
+        icon: const Icon(Icons.edit_note),
+        label: const Text('AI Message'),
+        backgroundColor: const Color(0xFF4A5568),
+        foregroundColor: Colors.white,
+      ),
     );
   }
 
