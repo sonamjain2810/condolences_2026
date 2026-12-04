@@ -12,8 +12,6 @@
 // Everything else — daily quota, rewarded ad flow, courtesy-on-fail, share —
 // is identical to the sibling apps.
 
-//dd9f3b9efe71fcce88232d8a800aefa1
-
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
